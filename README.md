@@ -49,6 +49,19 @@ Antes de publicar, defina `claimsPolicy.somenteConfirmados = true` em `claims.ts
 
 POST JSON para `NEXT_PUBLIC_FORM_ENDPOINT` com: `ref` (código BM-AAMMDD-XXXX), campos do formulário, `pagina`, `url`, `atribuicao` (utm_*, gclid, fbclid), `ferramenta` e `dadosFerramenta` (assistente, simulador ou parque) e `enviadoEm`. Resposta 2xx = sucesso. Sem endpoint, erro ou demora acima de 8 s: abre o WhatsApp com os dados e o código.
 
+### Endpoint em produção (Locaweb): `public/chamado.php`
+
+O build copia `public/chamado.php` para a raiz do site. Com `NEXT_PUBLIC_FORM_ENDPOINT=/chamado.php`, o formulário envia para ele.
+
+- Valida os campos, descarta o honeypot, só aceita requisições do próprio domínio e limita 6 envios por IP a cada 10 minutos.
+- Envia o chamado por e-mail via **SMTP autenticado** (STARTTLS, porta 587) para o grupo `site@bestmedical.com.br`. A Locaweb desativa o `mail()` do PHP e bloqueia a porta 25, então não dá para enviar de outra forma.
+- Grava uma cópia de cada chamado em `../tmp/chamados/chamados-AAAA-MM.jsonl` (fora do `public_html`).
+- Se o e-mail falhar, responde 502 e o site abre o WhatsApp com os dados.
+
+A senha **não fica no repositório**. Crie, fora do `public_html` (em `/home/<conta>/smtp-site.php`), um arquivo no formato de `docs/smtp-site.exemplo.php`, com a caixa postal `contato-site@bestmedical.com.br` e a senha dela. Se a senha da caixa mudar, atualize esse arquivo.
+
+Build de produção: `NEXT_PUBLIC_GTM_ID=GTM-TBHSQSGV NEXT_PUBLIC_FORM_ENDPOINT=/chamado.php npm run build` e enviar o conteúdo de `out/` para o `public_html`.
+
 ## Medição (GTM)
 
 Consent Mode v2 com padrão negado no `<head>`. Eventos enviados ao `dataLayer`:
