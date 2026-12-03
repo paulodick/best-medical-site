@@ -35,7 +35,7 @@ function linha($v, $max = 160) {
 /**
  * Envio por SMTP autenticado (a Locaweb desativa mail() e bloqueia a porta 25).
  * Credenciais ficam FORA do public_html, em /home/<conta>/smtp-site.php:
- *   <?php return array('usuario' => 'site@bestmedical.com.br', 'senha' => '...');
+ *   <?php return array('usuario' => 'contato-site@bestmedical.com.br', 'senha' => '...');
  */
 function smtp_ler($fp) {
     $o = ''; $n = 0;
